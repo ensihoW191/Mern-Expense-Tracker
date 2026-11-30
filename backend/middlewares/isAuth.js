@@ -1,24 +1,24 @@
 const jwt = require("jsonwebtoken");
 
-const isAuthenticated = async (req, res, next) => {
-  //! Get the token from the header
-  const headerObj = req.headers;
-  const token = headerObj?.authorization?.split(" ")[1];
-  //!Verify the token
-  const verifyToken = jwt.verify(token, process.env.JWT_SECRET, (err, decoded) => {
-    if (err) {
-      return false;
-    } else {
-      return decoded;
-    }
-  });
-  if (verifyToken) {
-    //!Save the user req obj
-    req.user = verifyToken.id;
+const isAuthenticated = (req, res, next) => {
+  // Get the token from the authorization header
+  const token = req.headers.authorization?.split(" ")[1];
+
+  // Check whether a token exists
+  if (!token) {
+    return next(new Error("Token expired, login again"));
+  }
+
+  try {
+    // Verify the token
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+    // Save the user ID in the request object
+    req.user = decoded.id;
+
     next();
-  } else {
-    const err = new Error("Token expired, login again");
-    next(err);
+  } catch (error) {
+    return next(new Error("Token expired, login again"));
   }
 };
 
