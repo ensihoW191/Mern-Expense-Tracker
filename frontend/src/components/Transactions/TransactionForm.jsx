@@ -26,6 +26,10 @@ const validationSchema = Yup.object({
 });
 
 const TransactionForm = () => {
+  const today = new Date();
+  const maxDate = `${today.getFullYear()}-${String(
+    today.getMonth() + 1,
+  ).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   //Navigate
   const navigate = useNavigate();
 
@@ -167,6 +171,7 @@ const TransactionForm = () => {
           type="date"
           {...formik.getFieldProps("date")}
           id="date"
+          max={maxDate}
           className="w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:border-blue-500 focus:ring focus:ring-blue-500 focus:ring-opacity-50"
         />
         {formik.touched.date && formik.errors.date && (
